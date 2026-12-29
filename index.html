@@ -17,17 +17,31 @@
       <h1><span id="word"></span></h1>
       <p class="grammar"><span id="pronunciation"></span> &nbsp;·&nbsp; <span id="part"></span></p>
       <p id="definition"></p>
-      <button id="sprig" type="button" aria-label="Browse words" aria-controls="controls" aria-expanded="false"></button>
+      <button id="sprig" type="button" aria-label="Browse words and themes" aria-controls="controls" aria-expanded="false"></button>
       <p class="example">“<span id="example"></span>”</p>
       <h2>Origin</h2>
       <p id="origin"></p>
     </article>
     <noscript>Enable JavaScript to display today’s word.</noscript>
   </main>
-  <nav id="controls" aria-label="Browse words" hidden>
+  <nav id="controls" aria-label="Browse words and themes" hidden>
     <button id="previous" type="button" aria-label="Previous word">‹</button>
     <span id="position"></span>
     <button id="next" type="button" aria-label="Next word">›</button>
+    <select id="theme" aria-label="Preview theme">
+      <option value="eucalyptus">Eucalyptus</option>
+      <option value="lavender">Lavender</option>
+      <option value="autumn">Autumn</option>
+      <option value="coastal">Coastal</option>
+      <option value="cherry-blossom">Cherry Blossom</option>
+      <option value="mediterranean">Mediterranean</option>
+      <option value="wildflower">Wildflower</option>
+      <option value="woodland">Woodland</option>
+      <option value="citrus">Citrus</option>
+      <option value="winter">Winter</option>
+      <option value="desert">Desert</option>
+      <option value="magnolia">Magnolia</option>
+    </select>
     <button id="today" type="button">Today</button>
   </nav>
 </body>

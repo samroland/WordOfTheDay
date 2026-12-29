@@ -4,6 +4,7 @@ const byId = id => document.getElementById(id);
 const article = document.querySelector("article");
 const word = byId("word");
 const controls = byId("controls");
+const theme = byId("theme");
 let index;
 let currentDay;
 let timer;
@@ -50,7 +51,8 @@ function fit() {
 
   if (!CSS.supports("text-wrap", "balance")) paragraphs.forEach(balanceLines);
 
-  const limit = article.clientWidth * .98;
+  // In landscape the title sits closer to the top corner illustration.
+  const limit = article.clientWidth * (portrait ? .98 : .90);
   const width = word.getBoundingClientRect().width;
   if (width > limit) word.style.fontSize = limit / width + "em";
 }
@@ -78,10 +80,20 @@ function render(position) {
   fit();
 }
 
+function applyTheme() {
+  document.documentElement.dataset.theme = theme.value;
+}
+
 function setBrowsing(open) {
   controls.hidden = !open;
   byId("sprig").setAttribute("aria-expanded", String(open));
-  if (!open) render(currentDay);
+  if (!open) {
+    // Cycle through the menu in order, independently of the word list.
+    const count = theme.options.length;
+    theme.selectedIndex = (currentDay % count + count) % count;
+    applyTheme();
+    render(currentDay);
+  }
 }
 
 function syncDate() {
@@ -101,8 +113,9 @@ byId("sprig").onclick = () => setBrowsing(controls.hidden);
 byId("previous").onclick = () => render(index - 1);
 byId("next").onclick = () => render(index + 1);
 byId("today").onclick = () => setBrowsing(false);
+theme.onchange = applyTheme;
 document.addEventListener("keydown", event => {
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.target === theme || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === "Escape") setBrowsing(false);
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     setBrowsing(true);

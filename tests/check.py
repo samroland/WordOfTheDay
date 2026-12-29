@@ -38,6 +38,34 @@ def check_layout(page, width, height, names):
     print(f"{width} × {height}: {len(names)} entries fit, navigation passed")
 
 
+def check_themes(page, width, height):
+    page.set_viewport_size({"width": width, "height": height})
+    page.locator("#sprig").tap()
+    menu = page.locator("#theme")
+    themes = menu.locator("option").evaluate_all("options => options.map(o => o.value)")
+    assert len(set(themes)) == len(themes) >= 12
+    before = page.locator("article").bounding_box()
+    for name in themes:
+        menu.select_option(name)
+        assert page.locator("html").get_attribute("data-theme") == name
+        assert page.locator("article").bounding_box() == before
+        # Verify that the selected theme supplies two decodable illustrations.
+        page.evaluate("""async name => {
+            const style = getComputedStyle(document.documentElement);
+            for (const prop of ["--branch", "--sprig"]) {
+                const image = new Image();
+                image.src = style.getPropertyValue(prop).split('"')[1];
+                if (!image.src.includes('/assets/' + name + '/')) throw Error(image.src);
+                await image.decode();
+            }
+        }""", name)
+    page.locator("#next").tap()
+    assert menu.input_value() == themes[-1]
+    page.locator("#today").tap()
+    assert menu.input_value() == themes[0]
+    print(f"{width} × {height}: {len(themes)} themes loaded and reset to today")
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which("chromium"))
     page = browser.new_page(has_touch=True, timezone_id="America/Chicago")
@@ -57,6 +85,7 @@ with sync_playwright() as playwright:
         assert entry["origin"].count("*") % 2 == 0
     for viewport in [(768, 1024), (1024, 768)]:
         check_layout(page, *viewport, names)
+        check_themes(page, *viewport)
 
     # Exercise the iPadOS 15 line wrapping fallback with browser chrome visible.
     page.add_style_tag(content="p { text-wrap: wrap !important }")
@@ -64,7 +93,11 @@ with sync_playwright() as playwright:
     for viewport in [(768, 900), (1024, 650)]:
         check_layout(page, *viewport, names)
 
+    page.locator("#sprig").tap()
+    page.locator("#theme").select_option("winter")
     page.clock.run_for(1100)
+    assert page.locator("#controls").is_hidden()
+    assert page.locator("html").get_attribute("data-theme") == "lavender"
     assert page.locator("#word").inner_text() == names[1]
     page.keyboard.press("ArrowRight")
     assert page.locator("#word").inner_text() == names[2]
@@ -73,6 +106,7 @@ with sync_playwright() as playwright:
     page.clock.set_system_time(datetime.fromisoformat("2026-12-31T10:00:00-06:00"))
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     assert page.locator("#word").inner_text() == names[3]
+    assert page.locator("html").get_attribute("data-theme") == "coastal"
     for day in ["2027-03-14", "2027-11-07"]:
         assert page.evaluate("""day => {
             const before = new Date(day + 'T00:00:00');

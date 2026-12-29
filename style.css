@@ -26,9 +26,85 @@
   --ink: #0a2c16;
   --paper: #edf4dc;
   --wash: #f9f9e9;
-  --texture: url("assets/eucalyptus/paper.svg");
   --branch: url("assets/eucalyptus/branch.webp");
   --sprig: url("assets/eucalyptus/sprig.svg");
+}
+[data-theme="lavender"] {
+  --ink: #392352;
+  --paper: #f0e6fa;
+  --wash: #fbf7ff;
+  --branch: url("assets/lavender/branch.webp");
+  --sprig: url("assets/lavender/sprig.webp");
+}
+[data-theme="autumn"] {
+  --ink: #632a19;
+  --paper: #fbe3c3;
+  --wash: #fff6e6;
+  --branch: url("assets/autumn/branch.webp");
+  --sprig: url("assets/autumn/sprig.webp");
+}
+[data-theme="cherry-blossom"] {
+  --ink: #64263f;
+  --paper: #fbe3e9;
+  --wash: #fff6f6;
+  --branch: url("assets/cherry-blossom/branch.webp");
+  --sprig: url("assets/cherry-blossom/sprig.webp");
+}
+[data-theme="mediterranean"] {
+  --ink: #393a16;
+  --paper: #eeecca;
+  --wash: #fffbed;
+  --branch: url("assets/mediterranean/branch.webp");
+  --sprig: url("assets/mediterranean/sprig.webp");
+}
+[data-theme="citrus"] {
+  --ink: #484013;
+  --paper: #fdf2b7;
+  --wash: #fffced;
+  --branch: url("assets/citrus/branch.webp");
+  --sprig: url("assets/citrus/sprig.webp");
+}
+[data-theme="winter"] {
+  --ink: #183850;
+  --paper: #dceafa;
+  --wash: #f5fbff;
+  --branch: url("assets/winter/branch.webp");
+  --sprig: url("assets/winter/sprig.webp");
+}
+[data-theme="wildflower"] {
+  --ink: #413518;
+  --paper: #f9edc3;
+  --wash: #fff9e6;
+  --branch: url("assets/wildflower/branch.webp");
+  --sprig: url("assets/wildflower/sprig.webp");
+}
+[data-theme="magnolia"] {
+  --ink: #563630;
+  --paper: #f3e3d2;
+  --wash: #fffbf2;
+  --branch: url("assets/magnolia/branch.webp");
+  --sprig: url("assets/magnolia/sprig.webp");
+}
+[data-theme="coastal"] {
+  --ink: #143f4c;
+  --paper: #d5ebee;
+  --wash: #f3fbfb;
+  --branch: url("assets/coastal/branch.webp");
+  --sprig: url("assets/coastal/sprig.webp");
+}
+[data-theme="woodland"] {
+  --ink: #183e30;
+  --paper: #d8e6d3;
+  --wash: #f1f6e7;
+  --branch: url("assets/woodland/branch.webp");
+  --sprig: url("assets/woodland/sprig.webp");
+}
+[data-theme="desert"] {
+  --ink: #702f22;
+  --paper: #f8d8c3;
+  --wash: #fff0de;
+  --branch: url("assets/desert/branch.webp");
+  --sprig: url("assets/desert/sprig.webp");
 }
 
 body {
@@ -68,7 +144,7 @@ body::after {
   content: "";
   position: fixed;
   inset: 0;
-  background: var(--texture);
+  background: url("assets/eucalyptus/paper.svg");
   opacity: .105;
   mix-blend-mode: multiply;
   pointer-events: none;
@@ -186,10 +262,25 @@ nav:not([hidden]) {
 
 #previous, #next { font-size: 28px; }
 #today { padding: 0 12px; }
+#theme {
+  font: inherit;
+  font-size: 16px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--wash);
+  cursor: pointer;
+  height: 44px;
+  max-width: calc(100vw - 226px);
+}
+@media (max-width: 400px) {
+  #today { padding: 0 6px; }
+  #theme { max-width: calc(100vw - 218px); }
+}
 
 @media (max-aspect-ratio: 2/3) {
   main::before, main::after { width: 73vw; }
 }
 @media (min-aspect-ratio: 3/2) {
-  main::before, main::after { width: min(33vw, calc(var(--height, 100vh) * .6)); }
+  main::before, main::after { width: min(30vw, calc(var(--height, 100vh) * .52)); }
 }
