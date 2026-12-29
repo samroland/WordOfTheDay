@@ -7,8 +7,10 @@ const controls = byId("controls");
 const theme = byId("theme");
 const themeNames = new Map(Array.from(theme.options, option => [option.value, option.text]));
 const overrides = new Map();
+const minute = 60000;
 let index;
-let currentDay;
+let scheduledPosition;
+let testRun;
 let timer;
 
 // Use local date components, counting calendar days even across 23/25-hour days.
@@ -117,27 +119,46 @@ function changeTheme() {
 
 function setBrowsing(open) {
   controls.hidden = !open;
+  byId("stop").hidden = open || !testRun;
   byId("sprig").setAttribute("aria-expanded", String(open));
-  if (!open) render(currentDay);
+  if (!open) render(scheduledPosition);
 }
 
 function syncDate() {
   clearTimeout(timer);
   const now = new Date();
-  const day = dayNumber(now);
-  if (day !== currentDay) {
-    currentDay = day;
+  let position, delay;
+  if (testRun) {
+    // Count elapsed minutes so waking from sleep catches up without timer drift.
+    const elapsed = Math.max(0, now - testRun.start);
+    position = testRun.position + Math.floor(elapsed / minute);
+    delay = minute - elapsed % minute;
+  } else {
+    position = dayNumber(now);
+    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+    // Also catch time zone and clock changes while the display stays awake.
+    delay = Math.min(midnight - now, minute);
+  }
+  if (position !== scheduledPosition) {
+    scheduledPosition = position;
     setBrowsing(false);
   }
-  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  // Also catch time zone and clock changes while the display stays awake.
-  timer = setTimeout(syncDate, Math.min(midnight - now, 60000));
+  timer = setTimeout(syncDate, delay);
+}
+
+function setTestMode(enabled) {
+  testRun = enabled ? { start: Date.now(), position: index } : null;
+  byId("test").textContent = enabled ? "Stop test" : "1 min test";
+  scheduledPosition = undefined;
+  syncDate();
 }
 
 byId("sprig").onclick = () => setBrowsing(controls.hidden);
 byId("previous").onclick = () => render(index - 1);
 byId("next").onclick = () => render(index + 1);
-byId("today").onclick = () => setBrowsing(false);
+byId("today").onclick = byId("stop").onclick = () => setTestMode(false);
+byId("test").onclick = () => setTestMode(!testRun);
+byId("refresh").onclick = () => window.location.reload();
 theme.onchange = changeTheme;
 document.addEventListener("keydown", event => {
   if (event.target === theme || event.altKey || event.ctrlKey || event.metaKey) return;

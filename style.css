@@ -246,7 +246,7 @@ h2 {
   h2 { margin-top: .85em; }
 }
 
-nav:not([hidden]) {
+nav:not([hidden]), #stop:not([hidden]) {
   position: fixed;
   z-index: 2;
   bottom: max(8px, env(safe-area-inset-bottom));
@@ -265,7 +265,10 @@ nav:not([hidden]) {
 }
 
 #previous, #next { font-size: 28px; }
-#today { padding: 0 12px; }
+.actions { display: flex; }
+#today, #test { padding: 0 12px; }
+#refresh svg { display: block; margin: auto; }
+#stop { padding: 0 18px; }
 #theme {
   font: inherit;
   font-size: 16px;
@@ -277,8 +280,15 @@ nav:not([hidden]) {
   height: 44px;
   min-width: 0;
 }
-@media (max-width: 400px) {
-  #today { padding: 0 6px; }
+@media (max-width: 540px) {
+  nav:not([hidden]) {
+    width: 390px;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 22px;
+  }
+  #theme { flex: 1; }
+  .actions { width: 100%; justify-content: center; }
 }
 
 @media (max-aspect-ratio: 2/3) {

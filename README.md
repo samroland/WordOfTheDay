@@ -22,6 +22,12 @@ Tap the small illustration between the definition and the example. Use the arrow
 
 The page shows the next word with its own theme at local midnight. The page also checks the date on returning from the background. The first entry is anchored to December 28, 2026, and the list cycles every 365 days. Devices on the same local date with the same list show the same word.
 
+## Refresh or test the display
+
+Tap the illustration to open the controls. The circular arrow reloads the page using the browser's normal cache rules. It keeps saved theme choices.
+
+Tap **1 min test** to advance from the displayed word every 60 seconds. Keep the page visible and the iPad awake to watch it change. If the browser pauses the page, it catches up when you return. Tap **Stop 1 min test** to return to today's word and the usual local midnight schedule. **Today** and refreshing the page also end the test. Test mode only applies to the open page.
+
 ## Choose a theme for a word
 
 Tap the theme name in the controls to change the design for the displayed word. The browser saves that choice locally, including when you return to today. To undo it, choose the theme marked **(default)**. If browser storage is unavailable, choices last until the page reloads. Other devices or browsers keep their own preferences.

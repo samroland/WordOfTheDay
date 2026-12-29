@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-title" content="Daily Word">
   <title>Word of the Day</title>
   <link rel="icon" href="assets/eucalyptus/sprig.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=365">
+  <link rel="stylesheet" href="style.css?v=366">
   <script defer src="words.js?v=365"></script>
-  <script defer src="app.js?v=365"></script>
+  <script defer src="app.js?v=366"></script>
 </head>
 <body>
   <main>
@@ -42,7 +42,16 @@
       <option value="desert">Desert</option>
       <option value="magnolia">Magnolia</option>
     </select>
-    <button id="today" type="button">Today</button>
+    <div class="actions">
+      <button id="today" type="button">Today</button>
+      <button id="test" type="button">1 min test</button>
+      <button id="refresh" type="button" aria-label="Refresh page" title="Refresh page">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/>
+        </svg>
+      </button>
+    </div>
   </nav>
+  <button id="stop" type="button" hidden>Stop 1 min test</button>
 </body>
 </html>

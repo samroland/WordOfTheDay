@@ -93,6 +93,48 @@ def check_themes(page, width, height, entries):
     print(f"{width} × {height}: {len(themes)} themes, saved choices and reset passed")
 
 
+def check_rotation(page, entries):
+    word = page.locator("#word")
+    stop = page.locator("#stop")
+    page.locator("#sprig").tap()
+    page.locator("#previous").tap()
+    page.locator("#test").tap()
+    assert stop.is_visible() and page.locator("#controls").is_hidden()
+    page.clock.run_for(59999)
+    assert word.inner_text() == entries[-1]["word"]
+    page.clock.run_for(1)
+    assert word.inner_text() == entries[0]["word"]
+    assert page.locator("#theme").input_value() == "coastal"
+    page.clock.run_for(60000)
+    assert word.inner_text() == entries[1]["word"]
+    assert page.locator("#theme").input_value() == entries[1]["theme"]
+
+    # Waking between ticks should preserve the original minute boundaries.
+    page.clock.set_system_time(datetime.fromisoformat("2027-12-28T10:05:40-06:00"))
+    page.evaluate("window.dispatchEvent(new Event('pageshow'))")
+    assert word.inner_text() == entries[4]["word"]
+    page.clock.run_for(20000)
+    assert word.inner_text() == entries[5]["word"]
+    stop.tap()
+    assert stop.is_hidden()
+    page.clock.run_for(61000)
+    assert word.inner_text() == entries[0]["word"]
+
+    page.locator("#sprig").tap()
+    page.locator("#test").tap()
+    page.clock.run_for(60000)
+    page.locator("#sprig").tap()
+    assert page.locator("#test").inner_text() == "Stop test"
+    with page.expect_navigation(url=page.url) as reload:
+        page.locator("#refresh").tap()
+    assert reload.value.ok
+    assert word.inner_text() == entries[0]["word"] and stop.is_hidden()
+    assert page.locator("#theme").input_value() == "coastal"
+    page.clock.run_for(61000)
+    assert word.inner_text() == entries[0]["word"]
+    print("One-minute rotation, wraparound, wake, stop and page refresh passed")
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=which("chromium"))
     page = browser.new_page(has_touch=True, timezone_id="America/Chicago")
@@ -149,6 +191,7 @@ with sync_playwright() as playwright:
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     assert page.locator("#word").inner_text() == "Apricity"
     assert page.locator("html").get_attribute("data-theme") == "coastal"
+    check_rotation(page, entries)
 
     # A browser with storage disabled still remembers choices while the page is open.
     page.add_init_script("""Object.defineProperty(window, "localStorage", {
