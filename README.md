@@ -18,17 +18,21 @@ On the iPad, open the hosted address in Safari. Use **Share → Add to Home Scre
 
 ## Browse and return to today
 
-Tap the small illustration between the definition and the example. Use the arrows to browse words or tap the theme name to try another design. Tap **Today** or the illustration again to restore the daily word and theme. On a keyboard, use the left and right arrows and Escape outside the menu.
+Tap the small illustration between the definition and the example. Use the arrows to browse words. Tap **Today** or the illustration again to return to the daily word and hide the controls. On a keyboard, use the left and right arrows and Escape outside the menu.
 
-The word and theme change together at local midnight. The page also checks the date on returning from the background. The first entry is anchored to December 28, 2026, and the list cycles every 30 days. Devices on the same local date with the same list show the same word.
+The page shows the next word with its own theme at local midnight. The page also checks the date on returning from the background. The first entry is anchored to December 28, 2026, and the list cycles every 365 days. Devices on the same local date with the same list show the same word.
 
-Themes cycle independently every 12 days in this order — Eucalyptus, Lavender, Autumn, Coastal, Cherry Blossom, Mediterranean, Wildflower, Woodland, Citrus, Winter, Desert, and Magnolia.
+## Choose a theme for a word
+
+Tap the theme name in the controls to change the design for the displayed word. The browser saves that choice locally, including when you return to today. To undo it, choose the theme marked **(default)**. If browser storage is unavailable, choices last until the page reloads. Other devices or browsers keep their own preferences.
+
+Each word has a default theme in `words.js`. Some were chosen for the word, such as Winter for Apricity and Coastal for Spindrift. The remaining defaults were drawn at random once, balancing all twelve themes and avoiding consecutive repeats across the cycle. This keeps the same defaults across devices and reloads.
 
 ## Edit the collection or theme
 
-- Add an object to `words.js` using the same six fields. Capitalize the stressed syllable and wrap italicized terms in the origin in single asterisks. Leave quotation marks off the example. Changing the list length or order can change the word assigned to a date.
+- Add an object to `words.js` using the same seven fields. Use a theme value from the menu in `index.html`, such as `winter`, for the `theme` field. Capitalize the stressed syllable and wrap italicized terms in the origin in single asterisks. Leave quotation marks off the example. Changing the list length or order can change the word assigned to a date.
 - The entries use original wording. Reference checks included WordNet 3.1, the CMU Pronouncing Dictionary, and the etymology data in `etymolo`. Coverage varies by word. The pronunciations are approximate American English respellings.
-- To add a theme, create an `assets/<name>/` folder with the corner and divider illustrations. Copy a theme block in `style.css`, update the colors and paths, then add an option to the theme menu in `index.html` with the same value as the CSS selector. The option order determines the rotation.
+- To add a theme, create an `assets/<name>/` folder with the corner and divider illustrations. Copy a theme block in `style.css`, update the colors and paths, then add an option to the theme menu in `index.html` with the same value as the CSS selector.
 - Playfair Display and Source Serif 4 are bundled from Fontsource under the SIL Open Font License. See `assets/fonts/` for the licenses.
 
 ## Check the display
@@ -41,4 +45,4 @@ python3 -m playwright install chromium
 python3 tests/check.py
 ```
 
-The checks cover the collection, theme previews, navigation, both iPad orientations with and without space reserved for browser controls, fallback line wrapping, local midnight, daylight saving transitions, and waking after a date change. Chromium emulation cannot confirm the exact rendering on iPadOS 15.
+The checks cover the collection, per-word defaults, saving and resetting themes, navigation, both iPad orientations with and without space reserved for browser controls, fallback line wrapping, local midnight, daylight saving transitions, and waking after a date change. Chromium emulation cannot confirm the exact rendering on iPadOS 15.

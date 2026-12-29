@@ -8,12 +8,19 @@ from playwright.sync_api import sync_playwright
 def check_layout(page, width, height, names):
     page.set_viewport_size({"width": width, "height": height})
     page.locator("#sprig").tap()
-    for name in names:
-        issues = page.evaluate("""() => {
+    issues = page.evaluate("""() => {
+        const failures = [];
+        for (const entry of words) {
             const errors = [];
             const bounds = document.querySelector("article").getBoundingClientRect();
             if (bounds.top < 0 || bounds.bottom > innerHeight) errors.push("article clipped");
             const title = document.querySelector('#word');
+            if (title.textContent !== entry.word || document.documentElement.dataset.theme !== entry.theme)
+                errors.push("wrong word or default theme");
+            const menu = document.querySelector("#theme");
+            const defaults = [...menu.options].filter(option => option.text.endsWith(" (default)"));
+            if (defaults.length !== 1 || defaults[0].value !== entry.theme || menu.value !== entry.theme)
+                errors.push("wrong theme menu");
             const box = title.getBoundingClientRect();
             if (title.getClientRects().length !== 1 || box.left < 0 || box.right > innerWidth)
                 errors.push("title clipped or wrapped");
@@ -24,11 +31,12 @@ def check_layout(page, width, height, names):
                 if (el.getBoundingClientRect().bottom > document.querySelector('nav').getBoundingClientRect().top)
                     errors.push("navigation covers text");
             }
-            return errors;
-        }""")
-        assert page.locator("#word").inner_text() == name
-        assert not issues, (width, height, name, issues)
-        page.locator("#next").tap()
+            if (errors.length) failures.push([entry.word, errors]);
+            document.getElementById("next").click();
+        }
+        return failures;
+    }""")
+    assert not issues, (width, height, issues[:5])
     assert page.locator("#word").inner_text() == names[0]
     page.locator("#previous").tap()
     assert page.locator("#word").inner_text() == names[-1]
@@ -38,7 +46,7 @@ def check_layout(page, width, height, names):
     print(f"{width} × {height}: {len(names)} entries fit, navigation passed")
 
 
-def check_themes(page, width, height):
+def check_themes(page, width, height, entries):
     page.set_viewport_size({"width": width, "height": height})
     page.locator("#sprig").tap()
     menu = page.locator("#theme")
@@ -68,11 +76,21 @@ def check_themes(page, width, height):
                 await image.decode();
             }
         }""", name)
+    menu.select_option("magnolia")
     page.locator("#next").tap()
-    assert menu.input_value() == themes[-1]
+    assert menu.input_value() == entries[1]["theme"]
+    page.locator("#previous").tap()
+    assert menu.input_value() == "magnolia"
     page.locator("#today").tap()
-    assert menu.input_value() == themes[0]
-    print(f"{width} × {height}: {len(themes)} themes loaded and reset to today")
+    assert page.locator("html").get_attribute("data-theme") == "magnolia"
+    page.reload()
+    assert menu.input_value() == "magnolia"
+    page.locator("#sprig").tap()
+    menu.select_option(label="Winter (default)")
+    page.reload()
+    page.evaluate("document.fonts.ready")
+    assert page.locator("html").get_attribute("data-theme") == "winter"
+    print(f"{width} × {height}: {len(themes)} themes, saved choices and reset passed")
 
 
 with sync_playwright() as playwright:
@@ -87,14 +105,18 @@ with sync_playwright() as playwright:
     page.evaluate("document.fonts.ready")
     entries = page.evaluate("words")
     names = [entry["word"] for entry in entries]
-    assert len(set(names)) == len(entries) >= 30
-    for entry in entries:
+    assert len(set(name.casefold() for name in names)) == len(entries) == 365
+    assert names[0] == "Apricity" and entries[0]["theme"] == "winter"
+    themes = page.locator("#theme option").evaluate_all("options => options.map(o => o.value)")
+    for i, entry in enumerate(entries):
+        assert entry["theme"] in themes and entry["theme"] != entries[i-1]["theme"]
+        assert entry["word"].casefold() in entry["example"].casefold(), entry["word"]
         for field in ("word", "part", "pronunciation", "definition", "example", "origin"):
             assert entry[field].strip()
         assert entry["origin"].count("*") % 2 == 0
     for viewport in [(768, 1024), (1024, 768)]:
         check_layout(page, *viewport, names)
-        check_themes(page, *viewport)
+        check_themes(page, *viewport, entries)
 
     # Exercise the iPadOS 15 line wrapping fallback with browser chrome visible.
     page.add_style_tag(content="p { text-wrap: wrap !important }")
@@ -103,10 +125,10 @@ with sync_playwright() as playwright:
         check_layout(page, *viewport, names)
 
     page.locator("#sprig").tap()
-    page.locator("#theme").select_option("winter")
+    page.locator("#theme").select_option("coastal")
     page.clock.run_for(1100)
     assert page.locator("#controls").is_hidden()
-    assert page.locator("html").get_attribute("data-theme") == "lavender"
+    assert page.locator("html").get_attribute("data-theme") == entries[1]["theme"]
     assert page.locator("#word").inner_text() == names[1]
     page.keyboard.press("ArrowRight")
     assert page.locator("#word").inner_text() == names[2]
@@ -115,7 +137,7 @@ with sync_playwright() as playwright:
     page.clock.set_system_time(datetime.fromisoformat("2026-12-31T10:00:00-06:00"))
     page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
     assert page.locator("#word").inner_text() == names[3]
-    assert page.locator("html").get_attribute("data-theme") == "coastal"
+    assert page.locator("html").get_attribute("data-theme") == entries[3]["theme"]
     for day in ["2027-03-14", "2027-11-07"]:
         assert page.evaluate("""day => {
             const before = new Date(day + 'T00:00:00');
@@ -123,6 +145,24 @@ with sync_playwright() as playwright:
             after.setDate(after.getDate() + 1);
             return dayNumber(after) - dayNumber(before);
         }""", day) == 1
-    assert not errors, errors
+    page.clock.set_system_time(datetime.fromisoformat("2027-12-28T10:00:00-06:00"))
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    assert page.locator("#word").inner_text() == "Apricity"
+    assert page.locator("html").get_attribute("data-theme") == "coastal"
+
+    # A browser with storage disabled still remembers choices while the page is open.
+    page.add_init_script("""Object.defineProperty(window, "localStorage", {
+        get() { throw new Error("Storage disabled"); }
+    })""")
+    page.reload()
+    page.locator("#sprig").tap()
+    menu = page.locator("#theme")
+    assert menu.input_value() == "winter"
+    menu.select_option("citrus")
+    page.locator("#next").tap()
+    assert menu.input_value() == entries[1]["theme"]
+    page.locator("#previous").tap()
+    assert menu.input_value() == "citrus"
+    assert not errors, errors[:5]
     print("Local midnight, keyboard, wake, and daylight saving checks passed")
     browser.close()

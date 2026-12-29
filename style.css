@@ -258,6 +258,8 @@ nav:not([hidden]) {
   background: var(--ink);
   color: var(--wash);
   padding: 0 8px;
+  box-sizing: border-box;
+  max-width: calc(100vw - 16px);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -273,11 +275,10 @@ nav:not([hidden]) {
   color: var(--wash);
   cursor: pointer;
   height: 44px;
-  max-width: calc(100vw - 226px);
+  min-width: 0;
 }
 @media (max-width: 400px) {
   #today { padding: 0 6px; }
-  #theme { max-width: calc(100vw - 218px); }
 }
 
 @media (max-aspect-ratio: 2/3) {

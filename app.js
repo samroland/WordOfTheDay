@@ -5,6 +5,8 @@ const article = document.querySelector("article");
 const word = byId("word");
 const controls = byId("controls");
 const theme = byId("theme");
+const themeNames = new Map(Array.from(theme.options, option => [option.value, option.text]));
+const overrides = new Map();
 let index;
 let currentDay;
 let timer;
@@ -60,6 +62,7 @@ function fit() {
 function render(position) {
   index = (position % words.length + words.length) % words.length;
   const entry = words[index];
+  showTheme(entry);
   for (const field of ["word", "part", "pronunciation", "definition", "example"]) {
     byId(field).textContent = entry[field];
   }
@@ -80,20 +83,42 @@ function render(position) {
   fit();
 }
 
-function applyTheme() {
+function showTheme(entry) {
+  const key = "daily-word:theme:" + entry.word;
+  if (!overrides.has(key)) {
+    try {
+      overrides.set(key, localStorage.getItem(key));
+    } catch {
+      // Safari may block storage. Keep changes in memory for this session.
+      overrides.set(key, null);
+    }
+  }
+  const saved = overrides.get(key);
+  for (const option of theme.options) {
+    option.text = themeNames.get(option.value) + (option.value === entry.theme ? " (default)" : "");
+  }
+  theme.value = themeNames.has(saved) ? saved : entry.theme;
   document.documentElement.dataset.theme = theme.value;
+}
+
+function changeTheme() {
+  const entry = words[index];
+  const key = "daily-word:theme:" + entry.word;
+  const selected = theme.value === entry.theme ? null : theme.value;
+  overrides.set(key, selected);
+  document.documentElement.dataset.theme = theme.value;
+  try {
+    if (selected) localStorage.setItem(key, selected);
+    else localStorage.removeItem(key);
+  } catch {
+    // The in-memory choice still applies until the page is reloaded.
+  }
 }
 
 function setBrowsing(open) {
   controls.hidden = !open;
   byId("sprig").setAttribute("aria-expanded", String(open));
-  if (!open) {
-    // Cycle through the menu in order, independently of the word list.
-    const count = theme.options.length;
-    theme.selectedIndex = (currentDay % count + count) % count;
-    applyTheme();
-    render(currentDay);
-  }
+  if (!open) render(currentDay);
 }
 
 function syncDate() {
@@ -113,7 +138,7 @@ byId("sprig").onclick = () => setBrowsing(controls.hidden);
 byId("previous").onclick = () => render(index - 1);
 byId("next").onclick = () => render(index + 1);
 byId("today").onclick = () => setBrowsing(false);
-theme.onchange = applyTheme;
+theme.onchange = changeTheme;
 document.addEventListener("keydown", event => {
   if (event.target === theme || event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key === "Escape") setBrowsing(false);
