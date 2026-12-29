@@ -1,0 +1,195 @@
+@font-face {
+  font-family: Playfair;
+  src: url("assets/fonts/playfair-display-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Source;
+  src: url("assets/fonts/source-serif-4-latin-400-normal.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: Source;
+  src: url("assets/fonts/source-serif-4-latin-400-italic.woff2") format("woff2");
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Source;
+  src: url("assets/fonts/source-serif-4-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+[data-theme="eucalyptus"] {
+  --ink: #0a2c16;
+  --paper: #edf4dc;
+  --wash: #f9f9e9;
+  --texture: url("assets/eucalyptus/paper.svg");
+  --branch: url("assets/eucalyptus/branch.webp");
+  --sprig: url("assets/eucalyptus/sprig.svg");
+}
+
+body {
+  margin: 0;
+  -webkit-text-size-adjust: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Source, "Times New Roman", serif;
+}
+
+main {
+  position: relative;
+  display: flex;
+  min-height: var(--height, 100vh);
+  background: radial-gradient(ellipse, var(--wash), transparent 80%);
+  text-align: center;
+  overflow: hidden;
+}
+
+main::before, main::after {
+  content: "";
+  position: absolute;
+  width: min(55vw, calc(var(--height, 100vh) * .45));
+  height: 50%;
+  top: 0;
+  right: 0;
+  background: var(--branch) top right / 100% auto no-repeat;
+  transform: translate(6%, -4%);
+  pointer-events: none;
+}
+main::after {
+  inset: auto auto 0 0;
+  transform: rotate(180deg) translate(6%, -4%);
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: var(--texture);
+  opacity: .105;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+article {
+  position: relative;
+  z-index: 1;
+  margin: auto;
+  width: 88%;
+  font-size: min(5.35vw, calc(var(--height, 100vh) * .03));
+  line-height: 1.18;
+}
+
+h1, h2, p {
+  margin: 0 auto;
+}
+
+h1 {
+  font: 600 4.7em/1.14 Playfair, Georgia, serif;
+  white-space: nowrap;
+}
+
+#word { letter-spacing: -.018em; }
+
+.grammar {
+  font-size: 1.06em;
+  font-style: italic;
+  margin-top: .34em;
+}
+
+#definition {
+  margin-top: .73em;
+  max-width: 13.9em;
+  font-size: 1.55em;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+button {
+  -webkit-appearance: none;
+  font: inherit;
+  color: inherit;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+#sprig {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: .48em auto;
+  width: 11.6em;
+  height: 1.85em;
+  background: var(--sprig) center / auto 95% no-repeat;
+}
+#sprig::after, #sprig::before {
+  content: "";
+  width: 37%;
+  height: 1px;
+  background: currentColor;
+}
+
+.example {
+  max-width: 17.5em;
+  font-size: 1.16em;
+  font-style: italic;
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 1.16em auto .38em;
+  font-size: .97em;
+  text-transform: uppercase;
+  letter-spacing: .26em;
+  padding-left: .26em;
+}
+
+#origin {
+  max-width: 20em;
+  font-size: .94em;
+  text-wrap: balance;
+}
+
+@media (min-aspect-ratio: 1/1) {
+  article { font-size: calc(var(--height, 100vh) * .036); }
+  #definition { max-width: 20em; margin-top: .56em; }
+  .example { max-width: 23em; }
+  #origin { max-width: 25em; }
+  h2 { margin-top: .85em; }
+}
+
+nav:not([hidden]) {
+  position: fixed;
+  z-index: 2;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  border-radius: 30px;
+  background: var(--ink);
+  color: var(--wash);
+  padding: 0 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#previous, #next { font-size: 28px; }
+#today { padding: 0 12px; }
+
+@media (max-aspect-ratio: 2/3) {
+  main::before, main::after { width: 73vw; }
+}
+@media (min-aspect-ratio: 3/2) {
+  main::before, main::after { width: min(33vw, calc(var(--height, 100vh) * .6)); }
+}

@@ -1,0 +1,4 @@
+# Keep development files out of the GitHub Pages build.
+exclude:
+  - README.md
+  - tests/

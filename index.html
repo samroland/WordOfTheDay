@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-US" data-theme="eucalyptus">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Daily Word">
+  <title>Word of the Day</title>
+  <link rel="icon" href="assets/eucalyptus/sprig.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="words.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main>
+    <article aria-live="polite" aria-atomic="true">
+      <h1><span id="word"></span></h1>
+      <p class="grammar"><span id="pronunciation"></span> &nbsp;·&nbsp; <span id="part"></span></p>
+      <p id="definition"></p>
+      <button id="sprig" type="button" aria-label="Browse words" aria-controls="controls" aria-expanded="false"></button>
+      <p class="example">“<span id="example"></span>”</p>
+      <h2>Origin</h2>
+      <p id="origin"></p>
+    </article>
+    <noscript>Enable JavaScript to display today’s word.</noscript>
+  </main>
+  <nav id="controls" aria-label="Browse words" hidden>
+    <button id="previous" type="button" aria-label="Previous word">‹</button>
+    <span id="position"></span>
+    <button id="next" type="button" aria-label="Next word">›</button>
+    <button id="today" type="button">Today</button>
+  </nav>
+</body>
+</html>
