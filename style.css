@@ -128,16 +128,17 @@ main::before, main::after {
   content: "";
   position: absolute;
   width: min(55vw, calc(var(--height, 100vh) * .45));
-  height: 50%;
+  /* Fit the entire illustration vertically, letting the stem exit at the side. */
+  height: 17%;
   top: 0;
   right: 0;
-  background: var(--branch) top right / 100% auto no-repeat;
-  transform: translate(6%, -4%);
+  background: var(--branch) top right / contain no-repeat;
+  transform: translateX(6%);
   pointer-events: none;
 }
 main::after {
   inset: auto auto 0 0;
-  transform: rotate(180deg) translate(6%, -4%);
+  transform: rotate(180deg) translateX(6%);
 }
 
 body::after {
@@ -237,6 +238,7 @@ h2 {
 }
 
 @media (min-aspect-ratio: 1/1) {
+  main::before, main::after { height: 15%; }
   article { font-size: calc(var(--height, 100vh) * .036); }
   #definition { max-width: 20em; margin-top: .56em; }
   .example { max-width: 23em; }

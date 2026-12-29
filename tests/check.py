@@ -52,6 +52,15 @@ def check_themes(page, width, height):
         # Verify that the selected theme supplies two decodable illustrations.
         page.evaluate("""async name => {
             const style = getComputedStyle(document.documentElement);
+            const main = document.querySelector("main");
+            for (const side of ["::before", "::after"]) {
+                const corner = getComputedStyle(main, side);
+                const offset = new DOMMatrix(corner.transform).m42;
+                const top = parseFloat(corner.top) + offset;
+                const bottom = top + parseFloat(corner.height);
+                if (top < -0.5 || bottom > main.clientHeight + 0.5)
+                    throw Error(name + side + " extends beyond the vertical edge");
+            }
             for (const prop of ["--branch", "--sprig"]) {
                 const image = new Image();
                 image.src = style.getPropertyValue(prop).split('"')[1];
