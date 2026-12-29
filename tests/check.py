@@ -93,6 +93,58 @@ def check_themes(page, width, height, entries):
     print(f"{width} × {height}: {len(themes)} themes, saved choices and reset passed")
 
 
+def check_fullscreen(page):
+    sprig = page.locator("#sprig")
+    button = page.locator("#fullscreen")
+    message = page.locator("#fullscreen-message")
+    sprig.tap()
+    button.tap()
+    page.wait_for_function("document.fullscreenElement === document.documentElement")
+    page.get_by_role("button", name="Exit full screen", include_hidden=True).wait_for(state="attached")
+    assert page.locator("#controls").is_hidden()
+    sprig.tap()
+    button.tap()
+    page.get_by_role("button", name="Enter full screen").wait_for()
+    assert page.evaluate("!document.fullscreenElement")
+
+    # Simulate iPadOS 15's event-based WebKit API without a returned promise.
+    page.evaluate("""() => {
+        const root = document.documentElement;
+        root.requestFullscreen = undefined;
+        document.exitFullscreen = undefined;
+        Object.defineProperty(document, "webkitFullscreenElement", {value: null, writable: true});
+        root.webkitRequestFullscreen = () => {
+            document.webkitFullscreenElement = root;
+            document.dispatchEvent(new Event("webkitfullscreenchange"));
+        };
+        document.webkitExitFullscreen = () => {
+            document.webkitFullscreenElement = null;
+            document.dispatchEvent(new Event("webkitfullscreenchange"));
+        };
+    }""")
+    button.tap()
+    assert button.get_attribute("aria-label") == "Exit full screen"
+    sprig.tap()
+    button.tap()
+    assert button.get_attribute("aria-label") == "Enter full screen"
+    page.evaluate("""() => {
+        document.documentElement.webkitRequestFullscreen = () =>
+            document.dispatchEvent(new Event("webkitfullscreenerror"));
+    }""")
+    button.tap()
+    assert "unavailable" in message.inner_text()
+    page.evaluate("document.documentElement.webkitRequestFullscreen = undefined")
+    button.tap()
+    assert "unavailable" in message.inner_text()
+    page.evaluate("() => { document.documentElement.requestFullscreen = () => Promise.reject(); }")
+    button.tap()
+    assert "unavailable" in message.inner_text()
+    assert page.locator("#controls").is_visible()
+    page.reload()
+    page.evaluate("document.fonts.ready")
+    print("Native full screen, simulated WebKit and unavailable mode passed")
+
+
 def check_rotation(page, entries):
     word = page.locator("#word")
     stop = page.locator("#stop")
@@ -145,6 +197,8 @@ with sync_playwright() as playwright:
     page.clock.pause_at(datetime.fromisoformat("2026-12-28T23:59:59-06:00"))
     page.goto("http://127.0.0.1:8021/")
     page.evaluate("document.fonts.ready")
+    page.set_viewport_size({"width": 768, "height": 1004})
+    check_fullscreen(page)
     entries = page.evaluate("words")
     names = [entry["word"] for entry in entries]
     assert len(set(name.casefold() for name in names)) == len(entries) == 365

@@ -267,7 +267,22 @@ nav:not([hidden]), #stop:not([hidden]) {
 #previous, #next { font-size: 28px; }
 .actions { display: flex; }
 #today, #test { padding: 0 12px; }
-#refresh svg { display: block; margin: auto; }
+.actions svg { display: block; margin: auto; }
+#fullscreen:not(.active) path:last-child,
+#fullscreen.active path:first-child { display: none; }
+#fullscreen-message:not(:empty) {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--ink);
+  border-radius: 20px;
+  padding: 8px 16px;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  white-space: normal;
+  text-align: center;
+}
 #stop { padding: 0 18px; }
 #theme {
   font: inherit;

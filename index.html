@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-title" content="Daily Word">
   <title>Word of the Day</title>
   <link rel="icon" href="assets/eucalyptus/sprig.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=366">
+  <link rel="stylesheet" href="style.css?v=367">
   <script defer src="words.js?v=365"></script>
-  <script defer src="app.js?v=366"></script>
+  <script defer src="app.js?v=367"></script>
 </head>
 <body>
   <main>
@@ -50,7 +50,14 @@
           <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/>
         </svg>
       </button>
+      <button id="fullscreen" type="button" aria-label="Enter full screen" title="Enter full screen">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>
+          <path d="M9 3v6H3m12-6v6h6m0 6h-6v6M3 15h6v6"/>
+        </svg>
+      </button>
     </div>
+    <span id="fullscreen-message" role="status"></span>
   </nav>
   <button id="stop" type="button" hidden>Stop 1 min test</button>
 </body>

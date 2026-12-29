@@ -4,6 +4,8 @@ const byId = id => document.getElementById(id);
 const article = document.querySelector("article");
 const word = byId("word");
 const controls = byId("controls");
+const fullscreen = byId("fullscreen");
+const fullscreenMessage = byId("fullscreen-message");
 const theme = byId("theme");
 const themeNames = new Map(Array.from(theme.options, option => [option.value, option.text]));
 const overrides = new Map();
@@ -119,9 +121,50 @@ function changeTheme() {
 
 function setBrowsing(open) {
   controls.hidden = !open;
+  fullscreenMessage.textContent = "";
   byId("stop").hidden = open || !testRun;
   byId("sprig").setAttribute("aria-expanded", String(open));
   if (!open) render(scheduledPosition);
+}
+
+function isFullscreen() {
+  return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+function fullscreenChanged() {
+  const active = isFullscreen();
+  fullscreen.classList.toggle("active", active);
+  fullscreen.title = active ? "Exit full screen" : "Enter full screen";
+  fullscreen.setAttribute("aria-label", fullscreen.title);
+  if (active && !controls.hidden) setBrowsing(false);
+  else fit();
+}
+
+function fullscreenFailed() {
+  fullscreenMessage.textContent = isFullscreen()
+    ? "Use the system controls to exit full screen."
+    : "Full screen is unavailable in this view.";
+}
+
+async function toggleFullscreen() {
+  const root = document.documentElement;
+  fullscreenMessage.textContent = "";
+  // iPadOS 15 uses the prefixed methods and reports errors through events.
+  try {
+    if (isFullscreen()) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+      else fullscreenFailed();
+    } else if (root.requestFullscreen) {
+      await root.requestFullscreen({ navigationUI: "hide" });
+    } else if (root.webkitRequestFullscreen) {
+      await root.webkitRequestFullscreen();
+    } else {
+      fullscreenFailed();
+    }
+  } catch {
+    fullscreenFailed();
+  }
 }
 
 function syncDate() {
@@ -159,6 +202,11 @@ byId("next").onclick = () => render(index + 1);
 byId("today").onclick = byId("stop").onclick = () => setTestMode(false);
 byId("test").onclick = () => setTestMode(!testRun);
 byId("refresh").onclick = () => window.location.reload();
+fullscreen.onclick = toggleFullscreen;
+document.addEventListener("fullscreenchange", fullscreenChanged);
+document.addEventListener("webkitfullscreenchange", fullscreenChanged);
+document.addEventListener("fullscreenerror", fullscreenFailed);
+document.addEventListener("webkitfullscreenerror", fullscreenFailed);
 theme.onchange = changeTheme;
 document.addEventListener("keydown", event => {
   if (event.target === theme || event.altKey || event.ctrlKey || event.metaKey) return;

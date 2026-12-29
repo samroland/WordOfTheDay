@@ -22,6 +22,10 @@ Tap the small illustration between the definition and the example. Use the arrow
 
 The page shows the next word with its own theme at local midnight. The page also checks the date on returning from the background. The first entry is anchored to December 28, 2026, and the list cycles every 365 days. Devices on the same local date with the same list show the same word.
 
+## Try full screen
+
+Tap the illustration, then the four-corner icon at the far right. If the browser allows full screen, the controls close. Tap the illustration again and use the inward-facing corners to exit. The browser and iPadOS decide which system bars are hidden. If the Home Screen app reports that full screen is unavailable, try opening the same page in Safari. After a reload, entering full screen requires another tap.
+
 ## Refresh or test the display
 
 Tap the illustration to open the controls. The circular arrow reloads the page using the browser's normal cache rules. It keeps saved theme choices.
